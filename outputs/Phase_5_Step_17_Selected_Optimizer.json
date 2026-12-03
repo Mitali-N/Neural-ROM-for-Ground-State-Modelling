@@ -1,0 +1,20 @@
+{
+  "optimizer": "L-BFGS-B",
+  "maxiter": 200,
+  "gtol": 1e-09,
+  "ftol": 1e-12,
+  "start_policy": "single",
+  "start_displacement": 0,
+  "selection_rule": "three starts only if r=2 validation mean energy error improves by more than 1e-6 mHa; otherwise single",
+  "validation_summary": {
+    "single": {
+      "mean_error_millihartree": 0.000127772855440111,
+      "median_time_milliseconds": 0.28958299999998216
+    },
+    "three": {
+      "mean_error_millihartree": 0.00012777285448614158,
+      "median_time_milliseconds": 1.03012600000002
+    }
+  },
+  "test_references_used": false
+}

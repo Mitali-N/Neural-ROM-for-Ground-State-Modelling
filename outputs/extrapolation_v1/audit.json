@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "protected_original_files": 123,
+  "normalized_predictions": 960,
+  "test_regions_outside_training": true,
+  "test_FCI_generated_after_predictions": true,
+  "maximum_energy_mismatch_Ha": 0,
+  "independent_latent_reproduction": "passed",
+  "original_integral_cross_check": "passed"
+}

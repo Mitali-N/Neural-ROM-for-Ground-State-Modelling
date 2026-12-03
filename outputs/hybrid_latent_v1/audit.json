@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "exact_predictions": 110,
+  "finite_shot_predictions": 18,
+  "max_energy_recomputation_error": 4.440892098500626e-15,
+  "frozen_hashes": true,
+  "shot_budgets_recomputed": true,
+  "circuit_states_reproduced": true
+}

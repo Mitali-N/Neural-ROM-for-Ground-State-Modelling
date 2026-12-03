@@ -1,0 +1,8 @@
+Compile from this directory:
+  tectonic extension_results.tex
+Or run pdflatex extension_results.tex twice.
+
+The report uses saved results, not newly trained models.
+source_data contains the underlying summary and timing records.
+figures contains the included experiment plots.
+provenance.json records hashes of the original source records.

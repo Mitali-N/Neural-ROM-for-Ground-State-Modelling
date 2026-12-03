@@ -1,0 +1,9 @@
+{
+  "training_seconds": 8.340793125,
+  "best_validation_infidelity": 3.644137083755207e-05,
+  "worst_validation_fidelity": 0.9997125978200471,
+  "decoder_gradient_error": 1.2070122245438908e-10,
+  "lbfgs_success": false,
+  "lbfgs_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+  "selected_checkpoint": "lowest validation distillation infidelity across both optimizer stages"
+}

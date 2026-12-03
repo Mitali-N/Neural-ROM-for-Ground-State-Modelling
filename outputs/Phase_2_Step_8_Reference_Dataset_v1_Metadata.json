@@ -1,0 +1,55 @@
+{
+  "dataset_version": 1,
+  "geometry_count": 71,
+  "split_counts": {
+    "train": 44,
+    "validation": 9,
+    "test": 18
+  },
+  "geometry_unit": "angstrom",
+  "energy_unit": "hartree",
+  "orbital_representation": "symmetric Loewdin orthogonalization of labeled STO-3G AOs at each geometry",
+  "coefficient_order": "PySCF direct_spin1 alpha-string rows x beta-string columns",
+  "coefficient_sign_rule": "training states aligned sequentially; held-out references aligned to nearest training state after training gauge fixed",
+  "hamiltonian_order": "alpha spin orbitals followed by beta spin orbitals; alpha determinant string index major, beta minor",
+  "two_electron_integral_order": "chemist (ij|kl)",
+  "energy_convention": "total molecular energy including nuclear repulsion once",
+  "config_sha256": "a5fad0dfe4e5cc14880a1116f075e5e40711b0c511a341f8e12ae94c27211f28",
+  "requirements_sha256": "ecff616e3905512c7ddc100af64b32a489138a410181f144335a35db5e2128b0",
+  "dataset_sha256": "6fd6bd4c3406f168e35541454cd4df1d7c565bf0397cbfe7a0cb74842d75db9e",
+  "python_version": "3.9.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "pyscf_version": "2.15.0",
+  "numpy_version": "2.0.2",
+  "scipy_version": "1.13.1",
+  "elapsed_seconds": 2.2128113750000002,
+  "array_shapes": {
+    "xyz_angstrom": [
+      71,
+      4,
+      3
+    ],
+    "h1_orthonormal_hartree": [
+      71,
+      4,
+      4
+    ],
+    "eri_orthonormal_hartree": [
+      71,
+      4,
+      4,
+      4,
+      4
+    ],
+    "total_hamiltonian_hartree": [
+      71,
+      36,
+      36
+    ],
+    "aligned_fci_ground_coefficients": [
+      71,
+      6,
+      6
+    ]
+  }
+}

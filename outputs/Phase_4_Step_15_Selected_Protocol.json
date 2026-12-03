@@ -1,0 +1,23 @@
+{
+  "primary_latent_dimension": 2,
+  "primary_dimension_reason": "smallest predeclared r, giving the strongest compression; r=4 and r=8 remain required sensitivity comparisons",
+  "selected_initialization_rule": "interpolated_training_codes",
+  "apply_selected_rule_to_dimensions": [
+    2,
+    4,
+    8
+  ],
+  "selection_metric": "median across the three fixed seeds of mean validation energy error before latent optimization at r=2",
+  "validation_rule_scores_millihartree": {
+    "nearest_training_code": 0.07984433531493806,
+    "interpolated_training_codes": 0.0010680887018289632,
+    "encode_interpolated_training_state": 0.0010973813744128177
+  },
+  "training_seeds": [
+    11,
+    23,
+    37
+  ],
+  "test_fci_references_used": false,
+  "rule_module": "h4_latent_initialization.py"
+}

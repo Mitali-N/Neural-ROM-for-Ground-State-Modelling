@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "study": "density",
+  "predictions": 2880,
+  "protected_files": 162,
+  "disjoint_splits": true,
+  "exterior_regions_outside_training": true,
+  "prediction_and_reference_hashes": true,
+  "all_metrics_independently_recomputed": true,
+  "latent_reproduction": true,
+  "geometry_integral_crosscheck": true
+}

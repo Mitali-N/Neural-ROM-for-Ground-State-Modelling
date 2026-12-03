@@ -1,0 +1,16 @@
+{
+  "frozen_utc": "2026-12-03T16:12:25Z",
+  "hashes": {
+    "larger_systems_v1/h4_chain/models/ae_r2_s11.npz": "9c784708aa1409b1fa9b0fd97b8a93f7df5e7c58d88f46f102663ff2fd2a2bdf",
+    "larger_systems_v1/h4_chain/preprocessing.npz": "622e60d6f71346c009315e15d93fdbada16ae1aa970c3f4836e1a84f94b9dc1e",
+    "larger_systems_v1/h4_chain/validation.npz": "00b9d3982824522312e0058a6fd2e81de13674866965a7c23c3c18da0c4de5f2",
+    "larger_systems_v1/h4_chain/test_inputs.npz": "1e71342d415dff4b1354e8955563765e48998977e976ae3b9f5cfb9f4c2b0b46",
+    "h4_neural.py": "581377c50bb46bcf48c987ba72fef96f7f2a83923f54923d5a720228be16971c",
+    "h4_latent_energy.py": "836938f19cbe29a512baf8f0a0fc8d859bcf5525fd205bf4fd815eae6a6ee22e",
+    "hybrid_latent_v1/circuit.py": "57b99ea9560d4113fc5bf381733ce1e7d279eb0f12f3df7a2b3a226a5900954d",
+    "hybrid_latent_v1/run.py": "7fda109ab1c921416ca131de5d4e218aaf13f347e054c42d5e87b5bc945d0f05",
+    "hybrid_latent_v1/angle_decoder.npz": "62c149ccf707be064be6aa83f61fb45b38b5fbce20acad33bb79f8aac59bd122",
+    "hybrid_latent_v1/distillation.npz": "f70e875214224c8619cc8215d36b7edee87a71384f107289864d00eac4f2d673",
+    "hybrid_latent_v1/design.json": "803e98196dad64222fcb8ac2019d53e3b66b76b8193eb442039cc56d7de8324b"
+  }
+}

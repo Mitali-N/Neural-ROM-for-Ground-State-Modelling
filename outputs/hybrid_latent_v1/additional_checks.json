@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "BLAS_free_energy_error": 5.329070518200751e-15,
+  "BLAS_free_decoder_state_error": 3.3306690738754696e-16,
+  "shot_trace_replay_max_error": 0.0,
+  "actual_distillation_training": 156,
+  "actual_distillation_validation": 69,
+  "note": "Original NumPy/BLAS matmul operations emitted floating-point RuntimeWarnings despite finite, consistent outputs. Independent einsum recomputation verifies outputs without relying on those matmul operations."
+}

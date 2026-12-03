@@ -1,0 +1,8 @@
+{
+  "larger_systems_v1/h4_chain/models/ae_r2_s11.npz": "9c784708aa1409b1fa9b0fd97b8a93f7df5e7c58d88f46f102663ff2fd2a2bdf",
+  "larger_systems_v1/h4_chain/preprocessing.npz": "622e60d6f71346c009315e15d93fdbada16ae1aa970c3f4836e1a84f94b9dc1e",
+  "larger_systems_v1/h4_chain/validation.npz": "00b9d3982824522312e0058a6fd2e81de13674866965a7c23c3c18da0c4de5f2",
+  "larger_systems_v1/h4_chain/test_inputs.npz": "1e71342d415dff4b1354e8955563765e48998977e976ae3b9f5cfb9f4c2b0b46",
+  "h4_neural.py": "581377c50bb46bcf48c987ba72fef96f7f2a83923f54923d5a720228be16971c",
+  "h4_latent_energy.py": "836938f19cbe29a512baf8f0a0fc8d859bcf5525fd205bf4fd815eae6a6ee22e"
+}

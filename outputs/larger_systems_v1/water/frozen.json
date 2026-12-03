@@ -1,0 +1,32 @@
+{
+  "frozen_utc": "2026-12-03T10:02:55.600964+00:00",
+  "minimum_training_gauge_overlap": 0.9964694528438316,
+  "svd_seconds": 0.009986249999997199,
+  "max_gradient_error": 6.301309807277278e-09,
+  "hashes": {
+    "larger_systems_v1/pipeline.py": "2dbdaa1503fd546b5a355e42b49ec5ae33733ce112e267254cafcb081a5bf7b3",
+    "larger_systems_v1/engine.py": "98c73aeb112e8509c2ac4e7595cd3a21f12f70101e7fbe56cbf48576f14453d1",
+    "larger_systems_v1/pilot.json": "aa143c974cff5310a9503fc255b4f87eff5c218ca88b333a8f48cc46a5142579",
+    "larger_systems_v1/water/design.json": "4ef9f4882eda42f63e28120184949694a0e921d8a4d236ab3809d67422a975a0",
+    "larger_systems_v1/water/train.npz": "67b25a454e239c23672d063158828d223a526e96440e3640cb35777bea558ac1",
+    "larger_systems_v1/water/validation.npz": "6527fddb8408f7a584d81d64434ba5df91d12e1e055f35d1cf4441dc01f30e32",
+    "larger_systems_v1/water/test_inputs.npz": "b1f3a45d84a7d3f8d57d81f179a9a69859e933af86fd56f13ebf1367c132be11",
+    "larger_systems_v1/water/preprocessing.npz": "ac53a9a85d9d718752772819993d73ae3decf22f36a782302ada54dfcf638acf",
+    "larger_systems_v1/water/models/ae_r8_s11.npz": "f1820bfe629b6ebe2577270df0d2d5d9f7d5010fa452b80c34f716e10d43d89d",
+    "larger_systems_v1/water/models/ae_r4_s37.npz": "77e1789e607eb2984d83f22950f2770a130326efa9552b572061af1673589333",
+    "larger_systems_v1/water/models/ae_r4_s23.npz": "6f6fc9bb8bab7153dfcf4cc1239bae6323b842e971cd20af49e2d3ab2dc03dd1",
+    "larger_systems_v1/water/models/ae_r2_s11.npz": "85bfc88848db81f0cfac9fa50e03237da6a7b0e8856603f3294f0f17eea04d2d",
+    "larger_systems_v1/water/models/direct_r0_s23.npz": "2d028bbc9c7ad420672cf542fa834cca92ebe0c9241846290dccf4e9f631fc51",
+    "larger_systems_v1/water/models/direct_r0_s37.npz": "a0a479acbf3bd5110f0531a4e844ea6faa9b456c7615179c0dfc823f105e174e",
+    "larger_systems_v1/water/models/ae_r2_s23.npz": "087facfa3615344d88ebefcf59d02f975967e48acbe67320ce3f2ee381e3be38",
+    "larger_systems_v1/water/models/ae_r2_s37.npz": "07ea19c609a49efa415c20ee133fd041a90cc540363eabb9184dc2434cc8e796",
+    "larger_systems_v1/water/models/direct_r0_s11.npz": "b8a0a1d290ad753cfc7538648a98e13bafacdfd7ff84fc29d3788ed117f50bc2",
+    "larger_systems_v1/water/models/ae_r4_s11.npz": "3cc19b0dea6ffca6fcfe4cbd2c42860d660522cfba3a05c3d1cf239e1b9d01ff",
+    "larger_systems_v1/water/models/ae_r8_s37.npz": "924aa2e4a81dc87597b77edb084468aff5b8d286708b8776750aa329aa48652e",
+    "larger_systems_v1/water/models/ae_r8_s23.npz": "479c2d591642406bcd240d4d0aba4e0404d2287ef500a0543f6449786ae13efe",
+    "h4_neural.py": "581377c50bb46bcf48c987ba72fef96f7f2a83923f54923d5a720228be16971c",
+    "h4_latent_energy.py": "836938f19cbe29a512baf8f0a0fc8d859bcf5525fd205bf4fd815eae6a6ee22e",
+    "generalization_extension_v1/studies.py": "a8ae686784b32fd8e513645cb9d1fac83e51348f97d6190a45da9035f4d0037b",
+    "phase3_step11_linear_solver.py": "2ddeee188ee2e65c9a2f97e25b9d6151472d8318940c87f4180605f65f3ba06f"
+  }
+}

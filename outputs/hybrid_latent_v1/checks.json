@@ -1,0 +1,11 @@
+{
+  "gate_expm_max_error": 4.440892098500626e-16,
+  "full8_vs_sector_error": 0.0,
+  "angle_gradient_error": 5.494458707455685e-10,
+  "pauli_vs_saved_H_error": 4.440892098500626e-15,
+  "nonidentity_paulis": 360,
+  "shot_empirical_std": 0.010359406496167256,
+  "shot_predicted_std": 0.010071346348633546,
+  "shot_mean_bias": -0.00028024944164517507,
+  "status": "passed"
+}

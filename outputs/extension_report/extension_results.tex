@@ -1,0 +1,656 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,longtable,caption,hyperref,float}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\parskip}{5pt}\setlength{\parindent}{0pt}
+\title{Learned Wavefunction Manifolds:\\Extrapolation, Data Density, Two-Parameter Geometries,\\and Larger Molecular Systems}
+\author{CROM-inspired ground-state modelling project}
+\date{Compiled 3 December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+This report consolidates four completed extensions using saved predictions, reference calculations and figures. A nonlinear autoencoder decoder combined with variational energy minimization is compared with a training-state SVD reduced-space solver and direct neural state prediction. Low interpolation errors persist as the determinant dimension grows from 36 to 400 and 441, but exterior-region transfer is substantially harder. Increasing training density at fixed support produces modest, non-monotonic improvements. Nonlinear reduction strongly improves over rank-two linear spaces in the two-parameter and larger-system tests; rank-four and rank-eight linear spaces remain powerful competitors. These exploratory finite-basis benchmarks demonstrate useful energy refinement, not a general nonlinear or computational-speed advantage.
+\end{abstract}
+\clearpage\tableofcontents\clearpage
+\section{Common methods and interpretation}
+At geometry $R$, the task is to approximate the lowest eigenstate of the geometry-dependent Hamiltonian $H(R)$. All reported energies are total Born--Oppenheimer energies: electronic energy plus nuclear repulsion. Nuclear repulsion is a scalar shift at fixed geometry, so it does not change the optimizing state. FCI is the reference within the chosen finite basis, not the complete-basis physical answer.
+
+All systems use STO-3G, all electrons and all spatial orbitals active, fixed $N_\alpha=N_\beta$, real determinant coefficients, labeled symmetric L\"owdin orthonormal atomic orbitals and fixed atom/axis conventions. No frozen core, point-group block, or explicit total-spin projection is imposed on learned states. The fixed-$M_S=0$ sector is not itself a singlet-only sector. The determinant dimension is $D=\binom{n_o}{N_\alpha}\binom{n_o}{N_\beta}$. The common coefficient convention supplies an identification across geometries; it does not make the spatial orbital functions identical at different geometries. Fidelity is evaluated at the same target geometry.
+
+\subsection{Three methods}
+\textbf{Latent variational method (ours).} Offline, an encoder $e_\phi$ and normalized decoder $d_\theta$ learn training wavefunctions. With sign-aligned normalized references $c_i$, training minimizes
+\[
+\mathcal L=\frac{1}{2N}\sum_{i=1}^N\|d_\theta(e_\phi(c_i))-c_i\|_2^2
++\frac{10^{-7}}{2}\sum_\ell\|W_\ell\|_F^2.
+\]
+Biases are unpenalized. Online, the decoder is frozen and the new Hamiltonian determines the latent search:
+\[
+ z^*(R)\approx\arg\min_z d_\theta(z)^T H(R)d_\theta(z).
+\]
+No test FCI state is encoded to make a prediction. An initial decoded state is a reference-free prediction obtained from training codes; it is not an autoencoder reconstruction of a target FCI state.
+
+\textbf{Linear reduced-space baseline.} The uncentered training-state matrix is decomposed by SVD; its leading $r$ orthonormal left singular vectors form $U_r$. The smallest eigenpair of $U_r^T H(R)U_r$ gives the predicted state $U_r v_0$. This is a variational Ritz solver without neural training.
+
+\textbf{Direct neural baseline.} Standardized geometry parameters map directly to normalized coefficient vectors. The same coefficient loss is used, without online energy minimization. Its predictions do not require the target Hamiltonian, although energy scoring does.
+
+\subsection{Training and inference settings}
+Rectangle studies use $36$--$16$--$r$--$16$--$36$ autoencoders; the new chain/water studies use $D$--$32$--$r$--$32$--$D$. Hidden activations are tanh, the bottleneck and raw output are linear, and the final state is normalized in $L^2$. There are no batch/layer normalization layers. Direct networks are $p$--$h$--$D$, with $p=1$ or 2 and the same hidden width as the corresponding autoencoder. Tested latent dimensions are $r=2,4,8$; $r=2$ is the primary reporting dimension, not a test-selected winner.
+
+Seeds are 11, 23 and 37. Weights are Gaussian with standard deviation $\sqrt{2/(n_{\rm in}+n_{\rm out})}$; biases start at zero. Full-batch Adam uses learning rate 0.003, $\beta=(0.9,0.999)$, $\epsilon=10^{-8}$ and no scheduler. Maximum updates are 10,000 for autoencoders and 8,000 for direct networks. Validation is checked every 50 updates; patience is 30 checks with improvement threshold $10^{-10}$. The best validation checkpoint is restored. Gauge alignment, scaling and SVD use training data only.
+
+Latent search uses analytic-gradient SciPy L-BFGS-B with one start, maximum 200 iterations, $\mathrm{gtol}=10^{-9}$ and $\mathrm{ftol}=10^{-12}$. There are no latent bounds or test-to-test warm starts. In one dimension, initial codes interpolate training encodings inside their range and use an endpoint outside. In two dimensions, the four nearest standardized training geometries are combined with inverse-square-distance weights inside the training box; outside, the nearest training code is used.
+
+The ML implementation is custom NumPy 2.0.2 with manual gradients, rather than PyTorch or TensorFlow. Reference integrals/FCI use PySCF 2.15.0; optimization uses SciPy 1.13.1; Python is 3.9.6. Runs used a macOS ARM64 CPU with one configured computational thread. The stored environment does not identify a precise CPU model.
+
+\subsection{Metrics and safeguards}
+Energy error is $10^3|\widehat E-E_{\rm FCI}|$ in mHa. Fidelity is $F=|c_{\rm FCI}^T\widehat c|^2$. Each region's mean energy error is calculated per seed; headline tables report the median of three seed means. ``Worst fidelity'' is the minimum across all geometries and seeds. Seed ranges measure initialization variation, not confidence intervals over random datasets. Regions are not pooled because their sizes and difficulty differ.
+
+Models and source hashes were frozen before prediction. New test references were generated after saved predictions; the density experiment reuses an already inspected benchmark and therefore is explicitly exploratory. Failed optimizer terminations remain in reported results. Success does not certify a global latent minimum. Nominal $r$ matches coordinate counts, not expressiveness, parameter counts, or wall time: a normalized linear $r$-space has $r-1$ independent state coordinates, whereas a normalized nonlinear decoder can have up to $r$.
+\clearpage
+\section{Experiment 1: hold out exterior geometry regions}
+H$_4$ remains a centered planar rectangle of area $A=1.44$ \AA$^2$, with width $w=\sqrt{Aq}$ and height $h=\sqrt{A/q}$. Labels run counterclockwise around the rectangle. Training uses 32 values of $q$ in $[1.30,1.70]$ with spacing 0.01, excluding the nine validation values $1.46$--$1.54$. Test regions are: 12 off-grid interpolation values in $1.345$--$1.395$ and $1.605$--$1.655$ (step 0.01); 21 near-square values in $1.00$--$1.20$ (step 0.01); and 31 elongated values in $1.80$--$2.40$ (step 0.02). There are 105 distinct geometries. Exterior regions are absent from training and validation.
+Increasing $q$ elongates one side while compressing the other; it is not uniform molecular dissociation.
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Region & Latent $r=2$ & Linear $r=2$ & Direct & Latent min. $F$\\\midrule
+
+Interpolation & 0.0008166 & 0.0008066 & 0.0002752 & 0.999996\\
+
+Near square & 6.443 & 6.645 & 3.177 & 0.871379\\
+
+Elongated & 0.4282 & 0.4359 & 5.111 & 0.999290\\
+
+\bottomrule\end{tabular}\captionof{table}{Energy MAE (mHa), median across seeds; minimum latent fidelity over all geometries and seeds.}\end{center}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/extrapolation_split.png}\caption{Fixed-area geometry split. Exterior tests probe transfer beyond the fitted parameter interval.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/extrapolation_accuracy.png}\caption{Exterior-region energy errors and infidelities at $r=2$. Curves summarize seeds; shaded ranges show seed variation. The interpolation control has two sampled segments.}\end{figure}
+
+\clearpage
+Near-square transfer is substantially worse than interpolation: latent MAE rises from $0.000817$ to $6.443$ mHa, with minimum fidelity $0.87138$. Direct prediction has lower near-square mean error ($3.177$ mHa), while linear $r=2$ is similar to latent ($6.645$ mHa). The small latent advantage over linear is not consistent across every seed. In the elongated region, latent optimization is about 12 times more accurate in mean energy than direct prediction, but close to linear $r=2$.
+
+\begin{center}\small\begin{tabular}{lrr}\toprule
+Region & Initial decoded MAE & Optimized MAE\\\midrule
+
+interpolation & 0.001088 & 0.0008166\\
+
+near square & 17.14 & 6.443\\
+
+elongated & 2.829 & 0.4282\\
+
+\bottomrule\end{tabular}\captionof{table}{Reference-free initialization ablation, $r=2$; both columns in mHa.}\end{center}
+
+The energy refinement is useful, but the test cannot separate decoder approximation error from latent-search local minima. Linear $r=4$ reaches $0.007669$ mHa near-square and $0.0001570$ mHa elongated; $r=8$ is at numerical precision. Thus the results do not support a broad advantage over linear reduction.
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/extrapolation_dimensions.png}\caption{Sensitivity to reduced dimension. Numerical-zero errors are floored for log display only.}\end{figure}
+
+\clearpage\section{Experiment 2: increase training density at fixed coverage}
+Nested training sets contain 32, 64 and 128 geometries over the same two intervals $[1.30,1.45]$ and $[1.55,1.70]$, with identical endpoints. New points use deterministic farthest-point refinement, at least 0.001 in $q$ from reserved points. Validation (9 points) and tests (64 points) are unchanged from Experiment 1. Thus total distinct counts per comparison are 105, 137 and 201. Models are freshly trained for each size and seed. Capacity and maximum-update budgets are fixed, but full-batch work increases with sample count. The CSV term ``stretched'' here means the fixed-area elongated region.
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Training $N$ & Region & Latent $r=2$ & Linear $r=2$ & Direct\\\midrule
+
+32 & interpolation & 0.0008166 & 0.0008066 & 0.0002752\\
+
+32 & near square & 6.443 & 6.645 & 3.177\\
+
+32 & stretched & 0.4282 & 0.4359 & 5.111\\
+
+64 & interpolation & 0.0009308 & 0.0007657 & 0.0002273\\
+
+64 & near square & 6.598 & 6.669 & 3.1\\
+
+64 & stretched & 0.4387 & 0.4328 & 5.056\\
+
+128 & interpolation & 0.0007727 & 0.0007052 & 0.0001458\\
+
+128 & near square & 6.283 & 6.709 & 3.006\\
+
+128 & stretched & 0.3781 & 0.4289 & 4.408\\
+
+\bottomrule\end{tabular}\captionof{table}{Density comparison: median seed MAE in mHa. All sizes share the same validation and test points.}\end{center}
+
+From 32 to 128 examples, latent MAE decreases by about 5.4\% in interpolation, 2.5\% near-square, and 11.7\% elongated. Gains are non-monotonic: the 64-point result is worse than the 32-point result in all three latent rows. The seed ranges overlap substantially, so these small changes do not establish reliable sample-complexity scaling. Direct prediction remains more accurate in interpolation and near-square mean energy; latent remains substantially better than direct on the elongated region. Denser sampling inside a fixed interval does not repair missing exterior coverage.
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/density_curves.png}\caption{Training-density curves with fixed geometry support, validation and test sets. This is not a comparison of wider training coverage.}\end{figure}
+
+\clearpage\section{Experiment 3: independent width and height}
+The H$_4$ family now varies width and height independently, retaining centered planar rectangles and $w\ge h$ to avoid rotated duplicates. Training starts from an $11\times11$ grid: $w=1.30$--$1.80$ \AA\ and $h=0.80$--$1.30$ \AA, both in steps of 0.05 \AA. The central $3\times3$ block ($w=1.50,1.55,1.60$; $h=1.00,1.05,1.10$) supplies nine validation points, leaving 112 training geometries.
+Tests contain 64 interior cell centers ($w=1.375$--$1.725$, $h=0.875$--$1.225$, step 0.05 \AA), ten near-square pairs from $w,h\in\{1.10,1.15,1.20,1.25\}$ with $w\ge h$, and a $5\times5$ both-axes-stretched grid ($w=1.9$--$2.3$, $h=1.4$--$1.8$, step 0.1 \AA). There are 220 distinct geometries. Unlike the fixed-area family, both bonds can grow together.
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Region & Latent $r=2$ & Linear $r=2$ & Direct & Latent min. $F$\\\midrule
+
+Interpolation & 0.03984 & 0.6581 & 0.009624 & 0.999873\\
+
+Near square & 0.8132 & 11.55 & 0.7837 & 0.997501\\
+
+Stretched & 3.472 & 23.8 & 4.975 & 0.954360\\
+
+\bottomrule\end{tabular}\captionof{table}{Energy MAE (mHa), median across seeds; minimum latent fidelity over all geometries and seeds.}\end{center}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/two_parameter_split.png}\caption{Independent width--height sampling. The exterior tests extend outside the training box.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/two_parameter_accuracy.png}\caption{Two-parameter energy-error maps. The shared color scale permits comparison between methods.}\end{figure}
+
+\clearpage
+At $r=2$, latent optimization improves mean energy error over the linear solver by factors of approximately 16.5, 14.2 and 6.85 for interpolation, near-square and stretched tests. Direct prediction is about 4.14 times better on interpolation. Near-square mean energies are close (direct $0.784$ versus latent $0.813$ mHa), but latent has the better worst fidelity ($0.99750$ versus $0.98649$). For stretched tests, latent has lower mean energy error ($3.472$ versus $4.975$ mHa), yet direct has better worst fidelity ($0.96633$ versus $0.95436$). These metrics summarize different aspects of error, and their worst cases need not be the same geometry or seed.
+Increasing latent dimension helps this two-parameter task: stretched MAE falls from 3.472 mHa at $r=2$ to 1.906 at $r=4$ and 0.9889 at $r=8$. At $r=4$, latent is better than linear on stretched tests (1.906 versus 2.128 mHa), although linear $r=8$ reaches numerical precision. This is a stronger dimension-dependent nonlinear result than the largely flat larger-system latent curves. This experiment changes the geometric task as well as the sample count; it cannot isolate the effect of adding a second parameter by comparison with the one-dimensional study.
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/two_parameter_dimensions.png}\caption{Reduced-dimension sensitivity for the independent width--height family. Full numerical rows are in Appendix A.}\end{figure}
+
+\clearpage\section{Experiment 4: larger molecules and active spaces}
+The staged extension uses H$_4$ and H$_6$ equally spaced straight chains, plus symmetric O--H stretching in H$_2$O at fixed H--O--H angle $104.5^\circ$. All STO-3G orbitals and electrons are active: H$_4$ (4e,4o), $D=36$; H$_6$ (6e,6o), $D=400$; water (10e,7o), $D=441$. Water has no frozen oxygen core. A separate model is trained for each molecule. This is not cross-molecule transfer or a sweep of active-space truncations at fixed molecule.
+
+For both chains, the development grid is nearest-neighbor separation $a=1.10$--$1.90$ \AA\ in steps of 0.025; the five values $1.45$--$1.55$ are validation, leaving 28 training points. Eight interpolation tests are $1.1125$--$1.8125$ in steps of 0.1; compressed tests are $0.90$--$1.00$ in steps of 0.025 (five); stretched tests are $2.00$--$2.40$ in steps of 0.05 (nine).
+
+Water's development grid is equal O--H length $0.80$--$1.20$ \AA\ in steps of 0.0125; the five values $0.975$--$1.025$ are validation, leaving 28 training points. Interpolation tests are $0.80625$--$1.15625$ in steps of 0.05 (eight); compressed tests are $0.70$--$0.75$ in steps of 0.0125 (five); stretched tests are $1.30$--$1.70$ in steps of 0.05 (nine). Each molecule has 55 geometries in total.
+
+The new H$_4$ chain is a matched control with width-32 networks, not a reuse of the width-16 rectangle experiment. Initial forced-Davidson pilots failed strict eigenvector residual/convergence checks. Before training, full-space diagonalization was adopted for $D\le500$, without relaxing reference checks. Dense Hamiltonian action was checked against PySCF integral contractions; H$_4$ also matched the explicit fermionic-operator construction. These checks share integrals/library routines and are not independent chemical validation.
+
+\subsection{H4 chain}
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Region & Latent $r=2$ & Linear $r=2$ & Direct & Latent min. $F$\\\midrule
+
+Interpolation & 0.0006368 & 0.158 & 0.0001962 & 0.999997\\
+
+Compressed & 0.1589 & 3.579 & 0.07724 & 0.999752\\
+
+Stretched & 0.09574 & 4.629 & 0.3778 & 0.999660\\
+
+\bottomrule\end{tabular}\captionof{table}{Energy MAE (mHa), median across seeds; minimum latent fidelity over all geometries and seeds.}\end{center}
+
+\subsection{H6 chain}
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Region & Latent $r=2$ & Linear $r=2$ & Direct & Latent min. $F$\\\midrule
+
+Interpolation & 0.004163 & 0.5006 & 0.0002787 & 0.999989\\
+
+Compressed & 0.5267 & 10.09 & 0.1393 & 0.999314\\
+
+Stretched & 0.8454 & 13.43 & 0.5494 & 0.997892\\
+
+\bottomrule\end{tabular}\captionof{table}{Energy MAE (mHa), median across seeds; minimum latent fidelity over all geometries and seeds.}\end{center}
+
+\subsection{Water}
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+Region & Latent $r=2$ & Linear $r=2$ & Direct & Latent min. $F$\\\midrule
+
+Interpolation & 0.004489 & 0.2148 & 0.004225 & 0.999997\\
+
+Compressed & 0.4924 & 6.945 & 0.3579 & 0.999731\\
+
+Stretched & 6.473 & 26.87 & 12.62 & 0.973542\\
+
+\bottomrule\end{tabular}\captionof{table}{Energy MAE (mHa), median across seeds; minimum latent fidelity over all geometries and seeds.}\end{center}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/larger_comparison.png}\caption{Primary $r=2$ comparison across systems. Water changes chemistry and geometry ranges, so the horizontal progression is not a pure Hilbert-space scaling experiment.}\end{figure}
+
+\clearpage
+H$_6$ retains very small interpolation error ($0.00416$ mHa) despite its 400-component state. Its compressed and stretched errors rise to $0.527$ and $0.845$ mHa. Direct prediction has lower mean energy error in all three H$_6$ regions. Water interpolation is similarly accurate ($0.00449$ mHa), but stretching raises latent MAE to $6.473$ mHa and reduces minimum fidelity to $0.97354$. Latent still improves water's stretched mean energy error over direct ($12.618$ mHa) and linear $r=2$ ($26.867$ mHa).
+
+Larger linear spaces are much stronger: on H$_6$ stretched tests, linear $r=4$ gives $0.08321$ mHa and $r=8$ gives $0.00001963$ mHa. On stretched water, these become $1.083$ and $0.006162$ mHa. Increasing latent dimension from 2 to 4 or 8 does not achieve comparable gains under the fixed training setup. This may reflect learned-manifold quality or optimization limitations; the experiments do not isolate either cause.
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/h6_accuracy.png}\caption{H$_6$ energy and fidelity across interpolation, compressed and stretched regions; primary dimension $r=2$.}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=1.0\linewidth]{figures/water_accuracy.png}\caption{Water energy and fidelity. Strong O--H stretching exposes the largest transfer limitation in the larger-system study.}\end{figure}
+
+\clearpage\section{Computational cost and numerical reliability}
+
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Experiment & Method & Train (s) & Inference (ms)\\\midrule
+
+Extrapolation & latent & 1.319 & 0.3983\\
+
+Extrapolation & direct & 0.6655 & 0.01188\\
+
+Density 32 & latent & 1.341 & 0.5028\\
+
+Density 32 & direct & 0.6737 & 0.01471\\
+
+Density 64 & latent & 1.92 & 0.498\\
+
+Density 64 & direct & 0.8469 & 0.01558\\
+
+Density 128 & latent & 2.953 & 0.5078\\
+
+Density 128 & direct & 1.249 & 0.01548\\
+
+Two parameters & latent & 1.774 & 0.4931\\
+
+Two parameters & direct & 1.151 & 0.01358\\
+
+\bottomrule\end{tabular}\captionof{table}{Rectangle experiments: median neural training time over seeds and per-state inference time over seeds and all test regions, primary dimension 2. Offline data generation is excluded.}\end{center}
+
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+System & Method & Train (s) & Inference (ms) & Build $H$ (ms) & FCI/check (ms)\\\midrule
+
+h4 chain & latent & 1.413 & 0.4084 & 1.461 & 0.8055\\
+
+h4 chain & linear & 0.001424 & 0.02785 & 1.461 & 0.8055\\
+
+h4 chain & direct & 1.088 & 0.01335 & 1.461 & 0.8055\\
+
+h6 chain & latent & 5.021 & 3.631 & 4.937 & 37.68\\
+
+h6 chain & linear & 0.005805 & 1.908 & 4.937 & 37.68\\
+
+h6 chain & direct & 3.252 & 0.01898 & 4.937 & 37.68\\
+
+water & latent & 7.934 & 4.303 & 4.762 & 39.31\\
+
+water & linear & 0.009986 & 1.934 & 4.762 & 39.31\\
+
+water & direct & 3.305 & 0.01783 & 4.762 & 39.31\\
+
+\bottomrule\end{tabular}\captionof{table}{Larger-system primary-dimension timing medians. Linear training means SVD preprocessing. FCI timing includes verification.}\end{center}
+
+Training is a one-time offline cost. Inference excludes disk loading and Hamiltonian construction. Direct prediction is much faster and does not need $H$ to produce a state. Latent and linear solves require $H$; scoring direct predictions also requires it. Comparing inference alone with FCI plus verification is not an end-to-end speedup measurement. Timings at these small sizes are noisy and depend on implementation and hardware.
+
+The fixed-area extrapolation experiment retained 1 unsuccessful latent termination out of 576; the density sweep retained 4 and the two-parameter study retained 1. Numerical-zero errors in figures are floored only for plotting. Reference gaps and residuals are saved, together with ground-eigenspace fidelity at tolerance $10^{-8}$ Ha. The minimum test gaps were 25.996 mHa (fixed-area family), 20.780 mHa (two-parameter), and 47.663 mHa (water). Water's maximum test residual was $1.399\times10^{-13}$ Ha. Each larger-system audit checked 330 predictions, for 990 total, including split separation, frozen hashes, regenerated metrics and an input-only latent reproduction. The 265 earlier project files were preserved.
+
+Dense $D$-component decoders and $D\times D$ Hamiltonians limit scalability. This stage caps $D$ at 500; it does not include LiH, BeH$_2$, H$_8$, expanded Gaussian basis sets or quantum-hardware data. Full FCI remains inexpensive at the tested sizes. Fractional natural occupations are saved as a correlation diagnostic, not as correlation energy.
+\clearpage\appendix\section{Complete dimension comparison}
+The following tables retain every dimension and training size. MAE and its seed range are in mHa; minimum fidelity is over all test points and seeds. Direct has no reduced dimension. Values near machine precision should not be interpreted as physically meaningful distinctions. These tables are generated directly from the saved summary CSVs.
+
+\clearpage\subsection{Extrapolation}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+32 & elongated & direct & 5.111 & 4.024 & 5.714 & 0.985286\\
+
+32 & elongated & latent/2 & 0.4282 & 0.376 & 0.4358 & 0.999290\\
+
+32 & elongated & latent/4 & 0.3643 & 0.276 & 0.4365 & 0.999315\\
+
+32 & elongated & latent/8 & 0.3481 & 0.2254 & 0.3509 & 0.999428\\
+
+32 & elongated & linear/2 & 0.4359 & 0.4359 & 0.4359 & 0.999292\\
+
+32 & elongated & linear/4 & 0.000157 & 0.000157 & 0.000157 & 1.000000\\
+
+32 & elongated & linear/8 & $2.71\times10^{-12}$ & $2.71\times10^{-12}$ & $2.71\times10^{-12}$ & 1.000000\\
+
+32 & interpolation & direct & 0.0002752 & 0.0001779 & 0.0003659 & 1.000000\\
+
+32 & interpolation & latent/2 & 0.0008166 & 0.0007335 & 0.001037 & 0.999996\\
+
+32 & interpolation & latent/4 & 0.0008024 & 0.0007395 & 0.002711 & 0.999994\\
+
+32 & interpolation & latent/8 & 0.0006625 & 0.0004924 & 0.0006881 & 0.999997\\
+
+32 & interpolation & linear/2 & 0.0008066 & 0.0008066 & 0.0008066 & 0.999996\\
+
+32 & interpolation & linear/4 & $1.47\times10^{-9}$ & $1.47\times10^{-9}$ & $1.47\times10^{-9}$ & 1.000000\\
+
+32 & interpolation & linear/8 & $3.18\times10^{-12}$ & $3.18\times10^{-12}$ & $3.18\times10^{-12}$ & 1.000000\\
+
+32 & near square & direct & 3.177 & 2.009 & 5.416 & 0.873185\\
+
+32 & near square & latent/2 & 6.443 & 6.11 & 6.661 & 0.871379\\
+
+32 & near square & latent/4 & 5.68 & 5.224 & 6.054 & 0.887153\\
+
+32 & near square & latent/8 & 5.744 & 5.014 & 6.301 & 0.878251\\
+
+32 & near square & linear/2 & 6.645 & 6.645 & 6.645 & 0.873878\\
+
+32 & near square & linear/4 & 0.007669 & 0.007669 & 0.007669 & 0.999966\\
+
+32 & near square & linear/8 & $3.77\times10^{-12}$ & $3.77\times10^{-12}$ & $3.77\times10^{-12}$ & 1.000000\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\subsection{Density}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+32 & interpolation & direct & 0.0002752 & 0.0001779 & 0.0003659 & 1.000000\\
+
+32 & interpolation & latent/2 & 0.0008166 & 0.0007335 & 0.001037 & 0.999996\\
+
+32 & interpolation & latent/4 & 0.0008024 & 0.0007395 & 0.002711 & 0.999994\\
+
+32 & interpolation & latent/8 & 0.0006625 & 0.0004924 & 0.0006881 & 0.999997\\
+
+32 & interpolation & linear/2 & 0.0008066 & 0.0008066 & 0.0008066 & 0.999996\\
+
+32 & interpolation & linear/4 & $1.47\times10^{-9}$ & $1.47\times10^{-9}$ & $1.47\times10^{-9}$ & 1.000000\\
+
+32 & interpolation & linear/8 & $3.18\times10^{-12}$ & $3.18\times10^{-12}$ & $3.18\times10^{-12}$ & 1.000000\\
+
+32 & near square & direct & 3.177 & 2.009 & 5.416 & 0.873185\\
+
+32 & near square & latent/2 & 6.443 & 6.11 & 6.661 & 0.871379\\
+
+32 & near square & latent/4 & 5.68 & 5.224 & 6.054 & 0.887153\\
+
+32 & near square & latent/8 & 5.744 & 5.014 & 6.301 & 0.878251\\
+
+32 & near square & linear/2 & 6.645 & 6.645 & 6.645 & 0.873878\\
+
+32 & near square & linear/4 & 0.007669 & 0.007669 & 0.007669 & 0.999966\\
+
+32 & near square & linear/8 & $3.77\times10^{-12}$ & $3.77\times10^{-12}$ & $3.77\times10^{-12}$ & 1.000000\\
+
+32 & stretched & direct & 5.111 & 4.024 & 5.714 & 0.985286\\
+
+32 & stretched & latent/2 & 0.4282 & 0.376 & 0.4358 & 0.999290\\
+
+32 & stretched & latent/4 & 0.3643 & 0.276 & 0.4365 & 0.999315\\
+
+32 & stretched & latent/8 & 0.3481 & 0.2254 & 0.3509 & 0.999428\\
+
+32 & stretched & linear/2 & 0.4359 & 0.4359 & 0.4359 & 0.999292\\
+
+32 & stretched & linear/4 & 0.000157 & 0.000157 & 0.000157 & 1.000000\\
+
+32 & stretched & linear/8 & $2.71\times10^{-12}$ & $2.71\times10^{-12}$ & $2.71\times10^{-12}$ & 1.000000\\
+
+64 & interpolation & direct & 0.0002273 & 0.0001643 & 0.0002476 & 0.999999\\
+
+64 & interpolation & latent/2 & 0.0009308 & 0.0007194 & 0.001401 & 0.999996\\
+
+64 & interpolation & latent/4 & 0.0007876 & 0.0005959 & 0.00087 & 0.999996\\
+
+64 & interpolation & latent/8 & 0.0006317 & 0.0004603 & 0.0006698 & 0.999997\\
+
+64 & interpolation & linear/2 & 0.0007657 & 0.0007657 & 0.0007657 & 0.999996\\
+
+64 & interpolation & linear/4 & $1.18\times10^{-9}$ & $1.18\times10^{-9}$ & $1.18\times10^{-9}$ & 1.000000\\
+
+64 & interpolation & linear/8 & $3.29\times10^{-12}$ & $3.29\times10^{-12}$ & $3.29\times10^{-12}$ & 1.000000\\
+
+64 & near square & direct & 3.1 & 1.888 & 6.074 & 0.857634\\
+
+64 & near square & latent/2 & 6.598 & 6.264 & 6.723 & 0.869557\\
+
+64 & near square & latent/4 & 5.799 & 5.683 & 6.176 & 0.884796\\
+
+64 & near square & latent/8 & 5.801 & 5.069 & 6.337 & 0.877366\\
+
+64 & near square & linear/2 & 6.669 & 6.669 & 6.669 & 0.873424\\
+
+64 & near square & linear/4 & 0.007698 & 0.007698 & 0.007698 & 0.999966\\
+
+64 & near square & linear/8 & $3.69\times10^{-12}$ & $3.69\times10^{-12}$ & $3.69\times10^{-12}$ & 1.000000\\
+
+64 & stretched & direct & 5.056 & 2.684 & 5.699 & 0.985278\\
+
+64 & stretched & latent/2 & 0.4387 & 0.3869 & 0.4436 & 0.999287\\
+
+64 & stretched & latent/4 & 0.3198 & 0.3113 & 0.3749 & 0.999373\\
+
+64 & stretched & latent/8 & 0.3505 & 0.2296 & 0.3532 & 0.999422\\
+
+64 & stretched & linear/2 & 0.4328 & 0.4328 & 0.4328 & 0.999297\\
+
+64 & stretched & linear/4 & 0.0001576 & 0.0001576 & 0.0001576 & 1.000000\\
+
+64 & stretched & linear/8 & $2.31\times10^{-12}$ & $2.31\times10^{-12}$ & $2.31\times10^{-12}$ & 1.000000\\
+
+128 & interpolation & direct & 0.0001458 & $9.83\times10^{-5}$ & 0.0002928 & 1.000000\\
+
+128 & interpolation & latent/2 & 0.0007727 & 0.0006304 & 0.0009192 & 0.999997\\
+
+128 & interpolation & latent/4 & 0.0005758 & 0.0005619 & 0.0006314 & 0.999997\\
+
+128 & interpolation & latent/8 & 0.0006092 & 0.0005487 & 0.0006108 & 0.999997\\
+
+128 & interpolation & linear/2 & 0.0007052 & 0.0007052 & 0.0007052 & 0.999996\\
+
+128 & interpolation & linear/4 & $1.13\times10^{-9}$ & $1.13\times10^{-9}$ & $1.13\times10^{-9}$ & 1.000000\\
+
+128 & interpolation & linear/8 & $3.11\times10^{-12}$ & $3.11\times10^{-12}$ & $3.11\times10^{-12}$ & 1.000000\\
+
+128 & near square & direct & 3.006 & 1.782 & 6.205 & 0.855788\\
+
+128 & near square & latent/2 & 6.283 & 6.129 & 6.73 & 0.871011\\
+
+128 & near square & latent/4 & 5.81 & 5.571 & 6.177 & 0.884506\\
+
+128 & near square & latent/8 & 6.023 & 5.339 & 6.396 & 0.876139\\
+
+128 & near square & linear/2 & 6.709 & 6.709 & 6.709 & 0.872698\\
+
+128 & near square & linear/4 & 0.007745 & 0.007745 & 0.007745 & 0.999966\\
+
+128 & near square & linear/8 & $3.29\times10^{-12}$ & $3.29\times10^{-12}$ & $3.29\times10^{-12}$ & 1.000000\\
+
+128 & stretched & direct & 4.408 & 2.715 & 7.269 & 0.982110\\
+
+128 & stretched & latent/2 & 0.3781 & 0.3776 & 0.4357 & 0.999292\\
+
+128 & stretched & latent/4 & 0.3165 & 0.289 & 0.3686 & 0.999382\\
+
+128 & stretched & latent/8 & 0.3511 & 0.2588 & 0.3629 & 0.999427\\
+
+128 & stretched & linear/2 & 0.4289 & 0.4289 & 0.4289 & 0.999303\\
+
+128 & stretched & linear/4 & 0.0001569 & 0.0001569 & 0.0001569 & 1.000000\\
+
+128 & stretched & linear/8 & $2.78\times10^{-12}$ & $2.78\times10^{-12}$ & $2.78\times10^{-12}$ & 1.000000\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\subsection{Two parameters}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+112 & interpolation & direct & 0.009624 & 0.004819 & 0.01041 & 0.999962\\
+
+112 & interpolation & latent/2 & 0.03984 & 0.03561 & 0.04423 & 0.999873\\
+
+112 & interpolation & latent/4 & 0.004787 & 0.00342 & 0.005302 & 0.999989\\
+
+112 & interpolation & latent/8 & 0.002497 & 0.001835 & 0.003116 & 0.999991\\
+
+112 & interpolation & linear/2 & 0.6581 & 0.6581 & 0.6581 & 0.994902\\
+
+112 & interpolation & linear/4 & 0.005226 & 0.005226 & 0.005226 & 0.999989\\
+
+112 & interpolation & linear/8 & $3.11\times10^{-12}$ & $3.11\times10^{-12}$ & $3.11\times10^{-12}$ & 1.000000\\
+
+112 & near square & direct & 0.7837 & 0.4999 & 1.065 & 0.986488\\
+
+112 & near square & latent/2 & 0.8132 & 0.6992 & 0.8496 & 0.997501\\
+
+112 & near square & latent/4 & 0.603 & 0.5636 & 0.6216 & 0.997873\\
+
+112 & near square & latent/8 & 0.3889 & 0.3212 & 0.4427 & 0.998481\\
+
+112 & near square & linear/2 & 11.55 & 11.55 & 11.55 & 0.897237\\
+
+112 & near square & linear/4 & 0.6311 & 0.6311 & 0.6311 & 0.997879\\
+
+112 & near square & linear/8 & $3.06\times10^{-12}$ & $3.06\times10^{-12}$ & $3.06\times10^{-12}$ & 1.000000\\
+
+112 & stretched & direct & 4.975 & 4.246 & 5.075 & 0.966328\\
+
+112 & stretched & latent/2 & 3.472 & 3.422 & 3.555 & 0.954360\\
+
+112 & stretched & latent/4 & 1.906 & 1.516 & 2.124 & 0.978043\\
+
+112 & stretched & latent/8 & 0.9889 & 0.6674 & 1.313 & 0.986396\\
+
+112 & stretched & linear/2 & 23.8 & 23.8 & 23.8 & 0.903785\\
+
+112 & stretched & linear/4 & 2.128 & 2.128 & 2.128 & 0.983835\\
+
+112 & stretched & linear/8 & $2.27\times10^{-12}$ & $2.27\times10^{-12}$ & $2.27\times10^{-12}$ & 1.000000\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\subsection{H4 chain}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+28 & compressed & direct & 0.07724 & 0.03742 & 0.08751 & 0.999863\\
+
+28 & compressed & latent/2 & 0.1589 & 0.1566 & 0.1632 & 0.999752\\
+
+28 & compressed & latent/4 & 0.155 & 0.1329 & 0.1587 & 0.999751\\
+
+28 & compressed & latent/8 & 0.1514 & 0.1393 & 0.1839 & 0.999743\\
+
+28 & compressed & linear/2 & 3.579 & 3.579 & 3.579 & 0.996882\\
+
+28 & compressed & linear/4 & 0.01211 & 0.01211 & 0.01211 & 0.999984\\
+
+28 & compressed & linear/8 & $1.39\times10^{-6}$ & $1.39\times10^{-6}$ & $1.39\times10^{-6}$ & 1.000000\\
+
+28 & interpolation & direct & 0.0001962 & 0.0001851 & 0.000473 & 0.999998\\
+
+28 & interpolation & latent/2 & 0.0006368 & 0.0005935 & 0.000679 & 0.999997\\
+
+28 & interpolation & latent/4 & 0.0006135 & 0.0005153 & 0.0006209 & 0.999997\\
+
+28 & interpolation & latent/8 & 0.0006875 & 0.0005495 & 0.0007927 & 0.999997\\
+
+28 & interpolation & linear/2 & 0.158 & 0.158 & 0.158 & 0.999653\\
+
+28 & interpolation & linear/4 & $1.31\times10^{-5}$ & $1.31\times10^{-5}$ & $1.31\times10^{-5}$ & 1.000000\\
+
+28 & interpolation & linear/8 & $1.22\times10^{-12}$ & $1.22\times10^{-12}$ & $1.22\times10^{-12}$ & 1.000000\\
+
+28 & stretched & direct & 0.3778 & 0.2795 & 0.4679 & 0.997470\\
+
+28 & stretched & latent/2 & 0.09574 & 0.07948 & 0.1111 & 0.999660\\
+
+28 & stretched & latent/4 & 0.0865 & 0.07421 & 0.0918 & 0.999703\\
+
+28 & stretched & latent/8 & 0.08168 & 0.07381 & 0.08196 & 0.999700\\
+
+28 & stretched & linear/2 & 4.629 & 4.629 & 4.629 & 0.988602\\
+
+28 & stretched & linear/4 & 0.01459 & 0.01459 & 0.01459 & 0.999943\\
+
+28 & stretched & linear/8 & $8.18\times10^{-7}$ & $8.18\times10^{-7}$ & $8.18\times10^{-7}$ & 1.000000\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\subsection{H6 chain}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+28 & compressed & direct & 0.1393 & 0.1158 & 0.1815 & 0.999763\\
+
+28 & compressed & latent/2 & 0.5267 & 0.5159 & 0.546 & 0.999314\\
+
+28 & compressed & latent/4 & 0.5224 & 0.3095 & 0.5261 & 0.999315\\
+
+28 & compressed & latent/8 & 0.5096 & 0.5041 & 0.5438 & 0.999294\\
+
+28 & compressed & linear/2 & 10.09 & 10.09 & 10.09 & 0.990635\\
+
+28 & compressed & linear/4 & 0.06752 & 0.06752 & 0.06752 & 0.999863\\
+
+28 & compressed & linear/8 & $2.37\times10^{-5}$ & $2.37\times10^{-5}$ & $2.37\times10^{-5}$ & 1.000000\\
+
+28 & interpolation & direct & 0.0002787 & 0.0001792 & 0.0003006 & 0.999999\\
+
+28 & interpolation & latent/2 & 0.004163 & 0.003952 & 0.004375 & 0.999989\\
+
+28 & interpolation & latent/4 & 0.00393 & 0.002066 & 0.004095 & 0.999989\\
+
+28 & interpolation & latent/8 & 0.003928 & 0.00388 & 0.004212 & 0.999989\\
+
+28 & interpolation & linear/2 & 0.5006 & 0.5006 & 0.5006 & 0.998854\\
+
+28 & interpolation & linear/4 & $7.67\times10^{-5}$ & $7.67\times10^{-5}$ & $7.67\times10^{-5}$ & 1.000000\\
+
+28 & interpolation & linear/8 & $1.39\times10^{-11}$ & $1.39\times10^{-11}$ & $1.39\times10^{-11}$ & 1.000000\\
+
+28 & stretched & direct & 0.5494 & 0.4532 & 0.6797 & 0.997677\\
+
+28 & stretched & latent/2 & 0.8454 & 0.8242 & 0.864 & 0.997892\\
+
+28 & stretched & latent/4 & 0.8015 & 0.4559 & 0.8508 & 0.997939\\
+
+28 & stretched & latent/8 & 0.7901 & 0.77 & 0.8524 & 0.997923\\
+
+28 & stretched & linear/2 & 13.43 & 13.43 & 13.43 & 0.965230\\
+
+28 & stretched & linear/4 & 0.08321 & 0.08321 & 0.08321 & 0.999751\\
+
+28 & stretched & linear/8 & $1.96\times10^{-5}$ & $1.96\times10^{-5}$ & $1.96\times10^{-5}$ & 1.000000\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\subsection{Water}
+\small\begin{longtable}{llrrrrr}\toprule
+$N$ & Region & Method/$r$ & MAE & Seed min. & Seed max. & Min. $F$\\\midrule\endhead
+
+28 & compressed & direct & 0.3579 & 0.2755 & 0.3809 & 0.999795\\
+
+28 & compressed & latent/2 & 0.4924 & 0.4545 & 0.4955 & 0.999731\\
+
+28 & compressed & latent/4 & 0.4658 & 0.4457 & 0.4889 & 0.999728\\
+
+28 & compressed & latent/8 & 0.4878 & 0.4411 & 0.6411 & 0.999732\\
+
+28 & compressed & linear/2 & 6.945 & 6.945 & 6.945 & 0.996043\\
+
+28 & compressed & linear/4 & 0.01872 & 0.01872 & 0.01872 & 0.999987\\
+
+28 & compressed & linear/8 & $9.13\times10^{-7}$ & $9.13\times10^{-7}$ & $9.13\times10^{-7}$ & 1.000000\\
+
+28 & interpolation & direct & 0.004225 & 0.001737 & 0.008886 & 0.999998\\
+
+28 & interpolation & latent/2 & 0.004489 & 0.002562 & 0.005357 & 0.999997\\
+
+28 & interpolation & latent/4 & 0.002607 & 0.002392 & 0.00274 & 0.999997\\
+
+28 & interpolation & latent/8 & 0.002556 & 0.002344 & 0.003831 & 0.999997\\
+
+28 & interpolation & linear/2 & 0.2148 & 0.2148 & 0.2148 & 0.999730\\
+
+28 & interpolation & linear/4 & $1.85\times10^{-5}$ & $1.85\times10^{-5}$ & $1.85\times10^{-5}$ & 1.000000\\
+
+28 & interpolation & linear/8 & $3.20\times10^{-11}$ & $3.20\times10^{-11}$ & $3.20\times10^{-11}$ & 1.000000\\
+
+28 & stretched & direct & 12.62 & 11.28 & 24.85 & 0.965589\\
+
+28 & stretched & latent/2 & 6.473 & 6.11 & 6.941 & 0.973542\\
+
+28 & stretched & latent/4 & 6.304 & 6.102 & 6.993 & 0.972172\\
+
+28 & stretched & latent/8 & 6.431 & 6.21 & 7.165 & 0.974309\\
+
+28 & stretched & linear/2 & 26.87 & 26.87 & 26.87 & 0.913445\\
+
+28 & stretched & linear/4 & 1.083 & 1.083 & 1.083 & 0.994651\\
+
+28 & stretched & linear/8 & 0.006162 & 0.006162 & 0.006162 & 0.999919\\
+
+\bottomrule\end{longtable}\normalsize
+
+\clearpage\section{Provenance and reproduction}
+No model was retrained for this report. Tables are transcribed programmatically from saved region summaries; figures are copies of completed experiment figures. Source paths below are relative to the project \texttt{outputs/} directory:
+\begin{itemize}
+\item \texttt{extrapolation\_v1/}: design, summaries, predictions, receipts and report.
+\item \texttt{generalization\_extension\_v1/density/}: nested sampling comparison.
+\item \texttt{generalization\_extension\_v1/width\_height/}: independent parameter study.
+\item \texttt{larger\_systems\_v1/}: chain/water studies and measured cost comparison.
+\end{itemize}
+The accompanying source bundle includes the TeX file, figures, source summaries and a SHA-256 provenance manifest. Compile from the report directory with \texttt{tectonic extension\_results.tex} or \texttt{pdflatex extension\_results.tex} (twice for references). The experiment reports retain full manual-check commands and per-geometry diagnostic paths.
+\clearpage\section*{Final analysis: trends and comparative performance}
+\addcontentsline{toc}{section}{Final analysis: trends and comparative performance}\small
+\textbf{Interpolation is the easiest task, and direct prediction is a strong baseline.} At the primary dimension, direct prediction has lower median mean energy error than latent optimization in every reported interpolation comparison, including the matched H$_4$ chain, H$_6$ and water. Some differences are small and seed ranges overlap; this supports a strong baseline rather than a statistical claim of universal superiority. Low-dimensional latent models nevertheless preserve very high interpolation fidelities as $D$ grows.
+
+\textbf{Our clearest gains occur against rank-two linear spaces on richer tasks.} With independent width and height, the nonlinear decoder reduces rank-two linear energy errors by roughly 7--17 times. It also beats rank-two linear energy errors in all regions of the new chain/water benchmarks. This supports useful nonlinear compression at very small nominal coordinate count. The fixed-area one-dimensional study gives a weaker result: latent and rank-two linear performance are often close, and the density sweep includes cases where linear is better.
+
+\textbf{Energy minimization helps selected extrapolation directions.} It markedly improves the initial decoded states in the fixed-area experiment and beats direct prediction for elongated rectangles, both-axes-stretched two-parameter rectangles, stretched H$_4$ chains and stretched water. It is not uniformly better: direct prediction wins near-square fixed-area mean energy, compressed larger-system regions, and all H$_6$ regions. The target Hamiltonian can refine a state only within the accessible decoder image and the region reached by the optimizer.
+
+\textbf{More points in the same support are not enough.} Quadrupling training size produces only modest, non-monotonic latent improvements; near-square error remains about 6.3 mHa. The missing geometry region is unchanged. Coverage, network capacity and optimization budget must be distinguished from sample density. These data do not identify a power-law learning curve or prove that additional examples are useless.
+
+\textbf{Linear reduction is the strongest challenge to the overall hypothesis.} Rank-four and rank-eight Ritz spaces often outperform the neural method by large margins, especially in the one-dimensional families. The training wavefunctions evidently admit effective small linear subspaces over these tasks. Extra latent coordinates alone do not reproduce this improvement with the present architecture, reconstruction loss and optimizer. A fair conclusion is a nonlinear advantage over some very small linear spaces, not over linear reduced modelling generally.
+
+\textbf{Energy and fidelity require joint interpretation.} In the two-parameter near-square region, latent has slightly worse mean energy than direct but better worst fidelity; in the stretched region the ordering reverses. Spectral gaps, excited-state composition, and different worst-case geometries affect these metrics. Lower average energy error does not guarantee a better minimum fidelity. The spectral-gap bound $1-F\le(\widehat E-E_0)/(E_1-E_0)$ for a nondegenerate ground state explains why the gap matters, but does not make region-level rankings identical.
+
+\textbf{Larger systems expose transfer limitations without establishing asymptotic failure.} Moving from H$_4$ to H$_6$ raises exterior errors under matched chain sampling; water stretching is harder still. Water changes chemistry and geometry ranges, and fixed network capacity and update budgets confound pure Hilbert-space scaling. Separate per-molecule training prevents any claim of cross-molecule generalization. Strongly stretched water is the most useful next stress test: compare better manifold training and multiple-start latent searches in a newly versioned experiment, with fresh exterior test regions and equally careful linear baselines.
+
+Overall, the experiments support useful reference-free physics-based refinement and compact state representation. They do not establish consistent superiority over direct prediction, higher-rank linear reduction, or FCI in total cost. Wider geometry coverage, capacity/search ablations and matrix-free Hamiltonian evaluation are motivated next steps; quantum-hardware training remains untested.
+\end{document}

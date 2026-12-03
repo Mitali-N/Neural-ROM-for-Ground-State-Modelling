@@ -1,0 +1,29 @@
+{
+  "aspect_ratio_q": 1.4,
+  "basis": "sto-3g",
+  "charge": 0,
+  "n_alpha": 2,
+  "n_beta": 2,
+  "coordinate_unit": "angstrom",
+  "energy_unit": "hartree",
+  "fci_coefficient_shape": [
+    6,
+    6
+  ],
+  "fci_coefficient_convention": "alpha determinant strings are rows; beta determinant strings are columns",
+  "determinant_string_order": "PySCF direct_spin1 / cistring convention",
+  "one_particle_basis": "symmetric (Loewdin) orthogonalization of labeled STO-3G atomic orbitals",
+  "two_electron_integral_order": "chemist (ij|kl)",
+  "energy_convention": "total molecular energy; h1 and h2 are electronic, nuclear repulsion is stored separately",
+  "hf_converged": true,
+  "fci_roots_converged": true,
+  "fci_ground_norm": 0.9999999999999997,
+  "ground_s2": 9.564938475804768e-30,
+  "orthonormality_infinity_norm_error": 2.345346139520643e-15,
+  "elapsed_seconds": 0.172170583,
+  "python_version": "3.9.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "pyscf_version": "2.15.0",
+  "numpy_version": "2.0.2",
+  "scipy_version": "1.13.1"
+}

@@ -1,0 +1,32 @@
+{
+  "frozen_utc": "2026-12-03T10:01:37.127808+00:00",
+  "minimum_training_gauge_overlap": 0.9918291903256705,
+  "svd_seconds": 0.005805457999997543,
+  "max_gradient_error": 2.485384502370902e-10,
+  "hashes": {
+    "larger_systems_v1/pipeline.py": "2dbdaa1503fd546b5a355e42b49ec5ae33733ce112e267254cafcb081a5bf7b3",
+    "larger_systems_v1/engine.py": "98c73aeb112e8509c2ac4e7595cd3a21f12f70101e7fbe56cbf48576f14453d1",
+    "larger_systems_v1/pilot.json": "aa143c974cff5310a9503fc255b4f87eff5c218ca88b333a8f48cc46a5142579",
+    "larger_systems_v1/h6_chain/design.json": "6ba9c4e9658be83f702ac7f4e4546563d152bfc1b024bdfaaad445d55b9990de",
+    "larger_systems_v1/h6_chain/train.npz": "83f1f09707e0271f066039562863e63b052b24ccfb36a631bb0a729ed20c0544",
+    "larger_systems_v1/h6_chain/validation.npz": "d1c2cba9dcef1c80a3df22c0adbcd5ab4b4b83184a1d332d63e9d61e2f65e954",
+    "larger_systems_v1/h6_chain/test_inputs.npz": "e8f03da9e2bd567b46f6d735c3416ebcfb93b1a28b9100451814f5446baf1b5b",
+    "larger_systems_v1/h6_chain/preprocessing.npz": "f5d96264e9890232ed0feda701653638e212228442d3f3161089e98cd00ac9f5",
+    "larger_systems_v1/h6_chain/models/ae_r8_s11.npz": "e3c6a001dae2e595e71dccb40cac3dfb0a999a587019b1f7d625fc72f0dcf03c",
+    "larger_systems_v1/h6_chain/models/ae_r4_s37.npz": "3d5db1cb90c726e72e8407cbed8a8641ea9a39c2f1f3e80a49cb70776787150a",
+    "larger_systems_v1/h6_chain/models/ae_r4_s23.npz": "7d84f202158019334fc8083d2c1025b5efc9b8555d7c632abb9913e6e560ea61",
+    "larger_systems_v1/h6_chain/models/ae_r2_s11.npz": "94bd71b64b9570ba8359cc1304be575ff7d63abfc2ae805be5b0462ab763fe96",
+    "larger_systems_v1/h6_chain/models/direct_r0_s23.npz": "160e291793db515909e2b107fbc20cca9474f9f7aaca6f0bb5d21cc463ca3e5d",
+    "larger_systems_v1/h6_chain/models/direct_r0_s37.npz": "72faca776b467f0ba37adc57f03e54ea84101dcb2d2b55676342414ebc9a385d",
+    "larger_systems_v1/h6_chain/models/ae_r2_s23.npz": "5c212738ec8acb06f65a2f71e387ebcd801012d0dba1f5c8c7a0bb0473bd1ea7",
+    "larger_systems_v1/h6_chain/models/ae_r2_s37.npz": "b17d058fb7d546de2e2854789ae6f7d60f124177b20c56a3b25923b3e94ffc72",
+    "larger_systems_v1/h6_chain/models/direct_r0_s11.npz": "a2d46a8a2c6f98ca573b93e5c50b18ad848f19ea04806fb5c603c4b20022c48c",
+    "larger_systems_v1/h6_chain/models/ae_r4_s11.npz": "b58af92a035f127b3feab447f9c8b70b1834b217ade3d575cd12d61cdf6da1fc",
+    "larger_systems_v1/h6_chain/models/ae_r8_s37.npz": "2ad521cfe581fc4866d10eebf2f84d5a435e1695e4b5ae1496619c3a2c5f459d",
+    "larger_systems_v1/h6_chain/models/ae_r8_s23.npz": "8b1e457565316cfef4b49b624d9b1bab4a15e3896793d07111e941b1458c0b19",
+    "h4_neural.py": "581377c50bb46bcf48c987ba72fef96f7f2a83923f54923d5a720228be16971c",
+    "h4_latent_energy.py": "836938f19cbe29a512baf8f0a0fc8d859bcf5525fd205bf4fd815eae6a6ee22e",
+    "generalization_extension_v1/studies.py": "a8ae686784b32fd8e513645cb9d1fac83e51348f97d6190a45da9035f4d0037b",
+    "phase3_step11_linear_solver.py": "2ddeee188ee2e65c9a2f97e25b9d6151472d8318940c87f4180605f65f3ba06f"
+  }
+}

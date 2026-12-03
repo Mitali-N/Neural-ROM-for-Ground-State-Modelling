@@ -1,0 +1,32 @@
+{
+  "geometry": {
+    "area_angstrom2": 1.44,
+    "aspect_ratio_min": 1.10,
+    "aspect_ratio_max": 1.80,
+    "example_aspect_ratios": [1.10, 1.35, 1.60, 1.80],
+    "pilot_aspect_ratios": [1.10, 1.15, 1.20, 1.30, 1.40, 1.50, 1.60, 1.70, 1.80]
+  },
+  "electronic_structure": {
+    "basis": "sto-3g",
+    "charge": 0,
+    "n_alpha": 2,
+    "n_beta": 2,
+    "single_reference_q": 1.40,
+    "fci_roots": 2,
+    "fci_convergence_tolerance": 1e-11
+  },
+  "grid": {
+    "q_min_hundredths": 110,
+    "q_max_hundredths": 180,
+    "q_step_hundredths": 1,
+    "validation_blocks_hundredths": [[136, 144]],
+    "test_blocks_hundredths": [[116, 124], [155, 163]]
+  },
+  "models": {
+    "reduced_dimensions": [2, 4, 8],
+    "training_seeds": [11, 23, 37]
+  },
+  "metrics": {
+    "median_fidelity_threshold": 0.99
+  }
+}

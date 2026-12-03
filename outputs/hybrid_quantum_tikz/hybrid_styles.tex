@@ -1,0 +1,58 @@
+% Load once in the preamble: \input{hybrid_styles.tex}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+\definecolor{hybridClassical}{HTML}{245B78}
+\definecolor{hybridQuantum}{HTML}{70469C}
+\definecolor{hybridFeedback}{HTML}{B65320}
+\definecolor{hybridMuted}{HTML}{59636D}
+\tikzset{
+ hybrid node/.style={draw=black!25,fill=white,rounded corners=3pt,
+   minimum width=3.65cm,minimum height=1.1cm,text width=3.35cm,
+   align=center,font=\small,inner sep=5pt},
+ hybrid classical/.style={hybrid node,fill=hybridClassical!5},
+ hybrid quantum/.style={hybrid node,fill=hybridQuantum!7,draw=hybridQuantum!45},
+ hybrid active/.style={hybrid node,fill=hybridFeedback!8,draw=hybridFeedback!55},
+ hybrid arrow/.style={-{Stealth[length=2.2mm]},draw=hybridMuted,line width=.7pt},
+ hybrid feedback/.style={-{Stealth[length=2.4mm]},draw=hybridFeedback,line width=1.1pt},
+ hybrid label/.style={font=\small,text=hybridMuted,align=center},
+ hybrid heading/.style={font=\small\bfseries,anchor=west}
+}
+% 0 = latent-constrained search; 1 = full-angle warm-started VQE.
+\newcommand{\HybridDiagram}[1]{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+ \node[hybrid heading] at (-1.85,1.0) {OFFLINE: classical training};
+ \node[hybrid classical] (data) at (0,0) {Training geometries\\FCI reference states};
+ \node[hybrid classical] (ae) at (5,0) {Train autoencoder\\Encode states};
+ \node[hybrid classical] (fit) at (10,0) {Learn circuit angles\\Codes $\rightarrow$ gate angles};
+ \draw[hybrid arrow] (data) -- (ae);
+ \draw[hybrid arrow] (ae) -- (fit);
+ \node[hybrid label] at (5,-1.0) {Fit $U(g_\eta(z))\lvert\Phi_{\rm ref}\rangle$ to decoded training states; then freeze $g_\eta$.};
+ \draw[black!15] (-1.85,-1.5) -- (11.85,-1.5);
+ \node[hybrid heading] at (-1.85,-2.0) {ONLINE: new geometry $R$, without its FCI state};
+ \node[hybrid classical] (start) at (0,-3.0) {Training-code start\\Initial latent code $z_0$};
+ \node[hybrid classical] (map) at (5,-3.0) {Circuit-angle decoder\\Angles $g_\eta(z)$};
+ \node[hybrid quantum] (circuit) at (10,-3.0) {Parameterized circuit\\Prepare $U(\boldsymbol\alpha)\lvert\Phi_{\rm ref}\rangle$};
+ \node[hybrid quantum] (measure) at (10,-6.0) {Measure Pauli terms\\Repeated shots};
+ \node[hybrid classical] (energy) at (5,-6.0) {Estimate total energy\\$\widehat E=\sum_j h_j(R)\widehat{\langle P_j\rangle}$};
+ \ifnum#1=0
+   \node[hybrid active] (optimizer) at (0,-6.0) {Classical optimizer\\Update $z$};
+ \else
+   \node[hybrid active] (optimizer) at (0,-6.0) {Classical optimizer\\Update all angles $\boldsymbol\alpha$};
+ \fi
+ \draw[hybrid arrow] (start) -- (map);
+ \draw[hybrid arrow] (map) -- (circuit);
+ \draw[hybrid arrow] (circuit) -- node[right,hybrid label] {Quantum\\device} (measure);
+ \draw[hybrid arrow] (measure) -- (energy);
+ \draw[hybrid arrow] (energy) -- (optimizer);
+ \ifnum#1=0
+   \draw[hybrid feedback] (optimizer.north) -- (0,-4.5)
+       -- node[above,hybrid label,text=hybridFeedback] {Refine $z$; regenerate circuit angles} (5,-4.5) -- (map.south);
+   \node[hybrid label] at (5,-7.25) {Search stays within the learned circuit family; the circuit-angle decoder remains fixed.};
+ \else
+   \draw[hybrid feedback] (optimizer.north) -- (0,-4.5)
+       -- node[above,hybrid label,text=hybridFeedback] {Refine $\boldsymbol\alpha$ directly; bypass the learned map after initialization} (10,-4.5) -- (circuit.south);
+   \node[hybrid label] at (5,-7.25) {Search can leave the learned circuit family; the model supplies only the warm start.};
+ \fi
+ \node[font=\small] at (5,-7.85) {Final result: a prepared circuit state and its estimated energy};
+\end{tikzpicture}%
+}

@@ -1,0 +1,15 @@
+{
+  "selection_rule": "lowest mean validation coefficient reconstruction loss across the three fixed seeds",
+  "selected_hidden_width": 16,
+  "seeds_retained": [
+    11,
+    23,
+    37
+  ],
+  "selected_model_files": [
+    "direct_h16_seed11.npz",
+    "direct_h16_seed23.npz",
+    "direct_h16_seed37.npz"
+  ],
+  "test_references_used": false
+}

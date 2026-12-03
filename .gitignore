@@ -1,0 +1,44 @@
+# Local environments, caches, compiler downloads, and rendered previews.
+/work/
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# macOS metadata.
+.DS_Store
+._*
+
+# Local credentials/configuration (commit sanitized examples separately).
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# LaTeX intermediate files; keep .tex sources and final PDFs.
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# Duplicate downloadable bundles; retain their unpacked sources/results.
+/outputs/**/*.zip
+
+# Intentionally retain outputs/: it contains source code, experiment designs,
+# model checkpoints, reference data, frozen manifests, results and figures.
+# Do not blanket-ignore *.npz, *.csv, *.json, *.png, or *.pdf.

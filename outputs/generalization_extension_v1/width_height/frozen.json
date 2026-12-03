@@ -1,0 +1,30 @@
+{
+  "frozen_utc": "2026-12-03T08:41:20.446086+00:00",
+  "max_gradient_error": 4.98229624223967e-10,
+  "test_references_generated": false,
+  "hashes": {
+    "generalization_extension_v1/studies.py": "a8ae686784b32fd8e513645cb9d1fac83e51348f97d6190a45da9035f4d0037b",
+    "generalization_extension_v1/width_height/design.json": "faf5499ae4751181c26760346094ad7f68d5aa0f2815b738ab5212fcbfbc4c2b",
+    "generalization_extension_v1/width_height/training_pool.npz": "c0037e9270fb494c9eb731a46ac34cb3214093090f424aaef26a2a121199650a",
+    "generalization_extension_v1/width_height/validation.npz": "40bb8a162414745babc76e412fd6d66249f1278a7074821bc8de7e791eebfa52",
+    "generalization_extension_v1/width_height/test_inputs.npz": "0ed20be9dbc7a60fe77f8d3eb3bc73f3c5619c88d96d2e1a8d97afca12cbe870",
+    "generalization_extension_v1/width_height/models/ae_n112_r8_s37.npz": "fb835d1f929052e9f6d6282babe49cc2cb31ce5d9e159183f588a2c8f0740212",
+    "generalization_extension_v1/width_height/models/ae_n112_r8_s23.npz": "efb921c31ec2848d95d6c2cb030c34d77404682bb08796625eb8c6741030fba6",
+    "generalization_extension_v1/width_height/models/ae_n112_r4_s11.npz": "b6a7b03bd1a15d6fe481acf19327a6a7412b8ded647b9ce25274a2e4c97ed385",
+    "generalization_extension_v1/width_height/models/direct_n112_r0_s11.npz": "648bd14e28df3a644e3aca74e6a344c9df0130ae3dac3337bf738366fa8d2ef7",
+    "generalization_extension_v1/width_height/models/ae_n112_r2_s23.npz": "ed4b435a640c3fdedfc02fd91f9bb1c21eb3764e2ac9c4bf96c86bd4a4472d33",
+    "generalization_extension_v1/width_height/models/ae_n112_r2_s37.npz": "ce4ed5807a1e2eaa4984ea6d6287adadbd9ac6e2aa05a4bd4aa26824e502b413",
+    "generalization_extension_v1/width_height/models/ae_n112_r2_s11.npz": "8792dbc9b5a7e3d9269ed2bbd46d8138029f51f10ca6e6a7d3108a7156f8ad6c",
+    "generalization_extension_v1/width_height/models/direct_n112_r0_s23.npz": "5a4af47e5f50e19392a981a2fb8d2a16de18193713472f7d546385443a9ac6b9",
+    "generalization_extension_v1/width_height/models/direct_n112_r0_s37.npz": "a821dd2e59f4a3e3a761252a1ab9c53fb7a63090146eb366a6aef5c5228fb112",
+    "generalization_extension_v1/width_height/models/ae_n112_r4_s37.npz": "012e8201c97bd2179a6b376b5214c89fd05a26fc2c4e531f17c472ed6ae46765",
+    "generalization_extension_v1/width_height/models/ae_n112_r4_s23.npz": "723de1cc51f5135cabde4012ea1f89586cc38cb4f99596b0135f270b747ee26e",
+    "generalization_extension_v1/width_height/models/ae_n112_r8_s11.npz": "d6a8b1e3ef7da5d6f520204f2eb1076978f432e81db8322762087292301f0817",
+    "generalization_extension_v1/width_height/preprocessing_n112.npz": "357caef3c97fa3a93ee67523015686389e14f156240ff775f2a133beb6675d10",
+    "h4_neural.py": "581377c50bb46bcf48c987ba72fef96f7f2a83923f54923d5a720228be16971c",
+    "h4_latent_energy.py": "836938f19cbe29a512baf8f0a0fc8d859bcf5525fd205bf4fd815eae6a6ee22e",
+    "phase2_step6_energy_check.py": "32707d04dfa23b63e8611b3a43a886775e87f77ac1a9eb4b92002c9952a691fe",
+    "phase3_step11_linear_solver.py": "2ddeee188ee2e65c9a2f97e25b9d6151472d8318940c87f4180605f65f3ba06f",
+    "extrapolation_v1/experiment.py": "36de76b928f58a71a4dc7e63e43a4946b80dbafc02626a8c7d80ffade51872b6"
+  }
+}

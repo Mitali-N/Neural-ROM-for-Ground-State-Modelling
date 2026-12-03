@@ -1,0 +1,19 @@
+{
+  "direct_predictor": {
+    "hidden_widths": [8, 16],
+    "training_steps": 8000,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0000001,
+    "validation_every": 50,
+    "patience_checks": 30
+  },
+  "autoencoder": {
+    "hidden_width": 16,
+    "training_steps": 10000,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0000001,
+    "validation_every": 50,
+    "patience_checks": 30
+  },
+  "revision_note": "Before any test evaluation, validation curves showed late improvement and occasional spikes at learning rate 0.01. Both neural methods were rerun with learning rate 0.003 and longer fixed schedules."
+}

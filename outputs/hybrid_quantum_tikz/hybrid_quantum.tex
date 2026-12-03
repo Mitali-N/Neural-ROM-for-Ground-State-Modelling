@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,landscape,margin=0.6in]{geometry}
+\usepackage{amsmath,amssymb}
+\input{hybrid_styles.tex}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\begin{center}
+{\Large\bfseries Hybrid quantum--classical latent optimization}\\[6pt]
+{\small Variant A: optimize latent coordinates within a frozen learned circuit family}\\[12pt]
+\input{latent_diagram.tex}
+\end{center}
+\vfill
+{\footnotesize Conceptual workflow. The reference may be Hartree--Fock or a fixed computational determinant; compact latent coordinates do not guarantee a shallow circuit.}
+\newpage
+\begin{center}
+{\Large\bfseries Autoencoder-warm-started VQE}\\[6pt]
+{\small Variant B: initialize from the learned model, then optimize all circuit angles}\\[12pt]
+\input{vqe_diagram.tex}
+\end{center}
+\vfill
+{\footnotesize Conceptual workflow. Both variants use classical parameter updates and quantum energy estimates. Local circuit simulation does not demonstrate hardware execution.}
+\end{document}
